@@ -2,7 +2,7 @@ within ThermalMatters.Utilities;
 function fd_asymp
   extends Modelica.Icons.Function;
   input Real u;
-  // j = -1, 0, 1, ... for F_j+1/2 ; 0 < order < 21
+  // j = 0, 1, 2, ... for F_j-1/2 ; 0 < order < 21
   input Integer j,order;
   output Real y,last;
   protected
@@ -34,16 +34,16 @@ algorithm
   sum := 0;
   jj := j;
   ord := order;
-  if j < -1 then
-    print("fd_asymp error: input j must be >= -1 ... using j=-1");
-    jj := -1;
+  if j < 0 then
+    print("fd_asymp error: input j must be >= 0 ... using j=0");
+    jj := 0;
   end if;
   if order < 1 or order > 20 then
     print("fd_asymp error: input must respect 0 < order < 21 ... using order=1");
     ord := 1;
   end if;
-  a := 0.5 + jj;
-  // a = j + 1/2
+  a := -0.5 + jj;
+  // a = j - 1/2
   // F_a(u) = Sum_k=1^order (-1)^(k-1) exp(ku) k^(-1-a) :
   if u <= 1.5 then
     core := -exp(u);
@@ -54,12 +54,12 @@ algorithm
       sum := sum + last;
     end for;
     y := sum;
-  // a = j + 1/2
+  // a = j - 1/2
   // F_a(u) = 2 u^(a+1) Sum_k=0^(order-1) (1-2^(1-2k)) zeta(2k) u^(-2k) / Gamma(a+2-2k) :
   else
     core := 1/(u*u);
     term := 1.0;
-    // Gamma(3/2) : for j=-1, a+2=3/2
+    // Gamma(3/2) : for j=0, a+2=3/2
     G := 0.5*sqrt(Modelica.Constants.pi);
     // Gamma(j+1/2+2)
     for k in 1:(jj+1) loop
@@ -68,7 +68,7 @@ algorithm
     for k in 0:ord loop
       last := term * (1.0 - 2.0 * 0.25^k) * zeta2k[k+1] / G;
       sum := sum + last;
-      // Gamma(a+2-2k) and "term" for next order 
+      // Gamma(a+2-2k) and "term" for next order
       if k < ord then
         G := G / (a + 1.0 - 2.0*k) / (a - 2.0*k);
         term := term * core;
@@ -85,9 +85,9 @@ annotation(preferredView = "text",
 
 <h4>Description</h4>
 <p>
-This function computes the u&lt;0 and u&gt;&gt;1 expansions of the complete Fermi-Dirac integral fd_asymp(u,j,order) = 1/Gamma(j+3/2)*Integral_0_inf x^(j+1/2)/(exp(x-u)+1)*dx&nbsp; to \"order\" order. The output \"last\" is the contribution from the last term in the expansions.</p>
+This function computes the u&lt;0 and u&gt;&gt;1 expansions of the complete Fermi-Dirac integral fd_asymp(u,j,order) = 1/Gamma(j+1/2)*Integral_0_inf x^(j-1/2)/(exp(x-u)+1)*dx&nbsp; to \"order\" order. The output \"last\" is the contribution from the last term in the expansions.</p>
 
-<p>j &gt;= -1&nbsp; and&nbsp; 0 &lt; order &lt; 21.</p><p>
+<p>j &gt;= 0&nbsp; and&nbsp; 0 &lt; order &lt; 21.</p><p>
 For more details, see <a href=\"https://en.wikipedia.org/wiki/Complete_Fermi%E2%80%93Dirac_integral\">Wikipedia</a>.&nbsp;</p>
 
 <h4>Example</h4>

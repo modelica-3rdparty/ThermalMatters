@@ -6,9 +6,9 @@ model FD_test
   Modelica.Blocks.Sources.Ramp uramp(height = 100, duration = 1, offset = -10)  annotation(
     Placement(transformation(origin = {-10, 0}, extent = {{-10, -10}, {10, 10}})));
 equation
-  (ymh,lmh) = ThermalMatters.Utilities.fd_asymp(uramp.y, -1, order);
-  (yh,lh) = ThermalMatters.Utilities.fd_asymp(uramp.y, 0, order);
-  (y3h,l3h) = ThermalMatters.Utilities.fd_asymp(uramp.y, 1, order);
+  (ymh,lmh) = ThermalMatters.Utilities.fd_asymp(uramp.y, 0, order);
+  (yh,lh) = ThermalMatters.Utilities.fd_asymp(uramp.y, 1, order);
+  (y3h,l3h) = ThermalMatters.Utilities.fd_asymp(uramp.y, 2, order);
   // crude estimation of relative error based upon last term in expansion: 
   eemh = abs(lmh/ymh);
   eeh = abs(lh/yh);
